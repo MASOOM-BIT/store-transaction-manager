@@ -176,12 +176,7 @@
                     <div class="col-md-4">
                         <small class="text-muted">Total Amount:</small><br>
                         <strong class="text-success">
-                            ${% with total_amount=transactions|length %}
-                                {% for transaction in transactions %}
-                                    {% if forloop.first %}{% endif %}
-                                {% endfor %}
-                            {% endwith %}
-                            <!-- Note: Calculate total in view for better performance -->
+                            ₹{{ total_amount|floatformat:2 }}
                         </strong>
                     </div>
                     <div class="col-md-4">

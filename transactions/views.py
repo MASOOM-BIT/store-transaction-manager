@@ -99,7 +99,15 @@ def transaction_list(request):
     try:
         user = PINUser.objects.get(pin=request.session.get('pin'))
         transactions = Transaction.objects.filter(user=user).order_by('-timestamp')
-        return render(request, 'transactions/list.html', {'transactions': transactions})
+        
+        # Calculate total amount
+        total_amount = transactions.aggregate(Sum('amount'))['amount__sum'] or 0
+        
+        context = {
+            'transactions': transactions,
+            'total_amount': total_amount
+        }
+        return render(request, 'transactions/list.html', context)
     except PINUser.DoesNotExist:
         request.session.pop('pin', None)
         return redirect('login')
