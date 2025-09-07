@@ -1,0 +1,280 @@
+<!-- Transaction edit page template extending base template -->
+{% extends 'base.html' %}
+
+{% block title %}Edit Transaction - Store Transaction Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+        <!-- Page header with navigation breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{% url 'transaction_list' %}">
+                        <i class="fas fa-list"></i> Transactions
+                    </a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    <i class="fas fa-edit"></i> Edit Transaction #{{ transaction.id }}
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Transaction edit form card -->
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">
+                    <i class="fas fa-edit"></i> Edit Transaction #{{ transaction.id }}
+                </h4>
+            </div>
+            
+            <div class="card-body">
+                <!-- Transaction edit form with pre-filled data -->
+                <form method="post" id="transactionEditForm" novalidate>
+                    <!-- Django CSRF token for security -->
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <!-- Transaction Type Selection -->
+                        <div class="col-md-6 mb-3">
+                            <label for="transaction_type" class="form-label">
+                                <i class="fas fa-tag"></i> Transaction Type <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="transaction_type" name="transaction_type" required>
+                                <option value="">Select transaction type...</option>
+                                <option value="APES" {% if transaction.transaction_type == 'APES' %}selected{% endif %}>
+                                    Apes/ATM
+                                </option>
+                                <option value="FOREX" {% if transaction.transaction_type == 'FOREX' %}selected{% endif %}>
+                                    Forex
+                                </option>
+                                <option value="TRANSFER" {% if transaction.transaction_type == 'TRANSFER' %}selected{% endif %}>
+                                    Transfer
+                                </option>
+                            </select>
+                            <div class="invalid-feedback">
+                                Please select a transaction type.
+                            </div>
+                        </div>
+
+                        <!-- Transaction Amount -->
+                        <div class="col-md-6 mb-3">
+                            <label for="amount" class="form-label">
+                                <i class="fas fa-rupee-sign"></i> Amount <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="amount" 
+                                       name="amount" 
+                                       step="0.01" 
+                                       min="0" 
+                                       value="{{ transaction.amount }}"
+                                       required>
+                                <div class="invalid-feedback">
+                                    Please enter a valid amount.
+                                </div>
+                            </div>
+                            <div class="form-text">
+                                <small class="text-muted">
+                                    Enter the transaction amount in INR
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transaction Remark/Description -->
+                    <div class="mb-3">
+                        <label for="remark" class="form-label">
+                            <i class="fas fa-comment"></i> Remark/Description <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control" 
+                                  id="remark" 
+                                  name="remark" 
+                                  rows="4" 
+                                  placeholder="Enter transaction description, notes, or additional details..."
+                                  required>{{ transaction.remark }}</textarea>
+                        <div class="invalid-feedback">
+                            Please provide a description for this transaction.
+                        </div>
+                        <div class="form-text">
+                            <small class="text-muted">
+                                <span id="remarkCounter">{{ transaction.remark|length }}</span>/500 characters
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Transaction Timestamp -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="transaction_date" class="form-label">
+                                <i class="fas fa-calendar"></i> Transaction Date <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" 
+                                   class="form-control" 
+                                   id="transaction_date" 
+                                   name="transaction_date" 
+                                   value="{{ transaction.timestamp|date:'Y-m-d' }}"
+                                   required>
+                            <div class="invalid-feedback">
+                                Please select the transaction date.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="transaction_time" class="form-label">
+                                <i class="fas fa-clock"></i> Transaction Time
+                            </label>
+                            <input type="time" 
+                                   class="form-control" 
+                                   id="transaction_time" 
+                                   name="transaction_time"
+                                   value="{{ transaction.timestamp|time:'H:i' }}">
+                            <div class="form-text">
+                                <small class="text-muted">
+                                    Adjust time if needed
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Action Buttons -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <!-- Cancel button -->
+                                <a href="{% url 'transaction_list' %}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                                
+                                <!-- Submit button -->
+                                <button type="submit" class="btn btn-warning text-dark">
+                                    <i class="fas fa-save"></i> Update Transaction
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Card footer with transaction info -->
+            <div class="card-footer bg-light">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <small class="text-muted">Created:</small><br>
+                        <strong>{{ transaction.created_at|date:"M d, Y H:i" }}</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">Last Modified:</small><br>
+                        <strong>{{ transaction.updated_at|date:"M d, Y H:i" }}</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">Transaction ID:</small><br>
+                        <strong>#{{ transaction.id }}</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">Original Amount:</small><br>
+                        <strong class="text-success">₹{{ transaction.amount|floatformat:2 }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Warning Alert -->
+        <div class="alert alert-warning mt-3" role="alert">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Note:</strong> Changes to this transaction will be saved immediately. 
+            Make sure all information is correct before saving.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // JavaScript for form enhancement and validation
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('transactionEditForm');
+        const remarkTextarea = document.getElementById('remark');
+        const remarkCounter = document.getElementById('remarkCounter');
+
+        // Character counter for remark field (initialize with existing content)
+        function updateRemarkCounter() {
+            const length = remarkTextarea.value.length;
+            remarkCounter.textContent = length;
+            
+            // Change color based on character count
+            if (length > 400) {
+                remarkCounter.className = 'text-warning';
+            } else if (length > 450) {
+                remarkCounter.className = 'text-danger';
+            } else {
+                remarkCounter.className = 'text-muted';
+            }
+            
+            // Limit to 500 characters
+            if (length > 500) {
+                remarkTextarea.value = remarkTextarea.value.substring(0, 500);
+                remarkCounter.textContent = '500';
+                remarkCounter.className = 'text-danger';
+            }
+        }
+
+        // Update counter on input
+        remarkTextarea.addEventListener('input', updateRemarkCounter);
+
+        // Form validation on submit
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (form.checkValidity()) {
+                // Show loading state
+                const submitButton = form.querySelector('button[type="submit"]');
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+
+                // Combine date and time into timestamp field
+                const date = document.getElementById('transaction_date').value;
+                const time = document.getElementById('transaction_time').value || '00:00';
+                const timestamp = date + 'T' + time + ':00';
+                
+                // Create hidden input for timestamp
+                const timestampInput = document.createElement('input');
+                timestampInput.type = 'hidden';
+                timestampInput.name = 'timestamp';
+                timestampInput.value = timestamp;
+                form.appendChild(timestampInput);
+
+                // Submit the form
+                form.submit();
+            } else {
+                form.classList.add('was-validated');
+            }
+        });
+
+        // Real-time validation feedback
+        const inputs = form.querySelectorAll('input, select, textarea');
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                if (this.checkValidity()) {
+                    this.classList.remove('is-invalid');
+                    this.classList.add('is-valid');
+                } else {
+                    this.classList.remove('is-valid');
+                    this.classList.add('is-invalid');
+                }
+            });
+        });
+
+        // Amount input formatting
+        const amountInput = document.getElementById('amount');
+        amountInput.addEventListener('blur', function() {
+            if (this.value) {
+                this.value = parseFloat(this.value).toFixed(2);
+            }
+        });
+    });
+</script>
+{% endblock %}
